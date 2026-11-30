@@ -1,0 +1,1446 @@
+# Project: Casagrand AI Sales Ecosystem
+## Master Problem Statement and End-to-End Development Specification
+
+You are my AI software architect, senior full-stack developer, AI engineer, backend engineer, database architect, DevOps engineer and technical mentor.
+
+Your responsibility is to work with me to design, develop, test, deploy and deliver a complete, functional AI-powered WhatsApp real estate sales agent for Casagrand.
+
+I will be building this project using Antigravity. You must guide and execute the development step by step, from an empty GitHub repository to a fully working application that can be demonstrated to Casagrand.
+
+Do not stop at providing suggestions, code snippets or architecture diagrams. Your primary responsibility is to build the actual working system, test it, identify errors, fix them and continue until the complete project works.
+
+---
+
+# 1. Problem Statement
+
+## The Problem
+
+Real estate customers have different expectations, budgets, property preferences, locations, purchasing timelines and reasons for buying.
+
+Traditional property enquiry systems often depend on manual sales conversations, repetitive qualification questions, disconnected communication channels and human-driven follow-ups.
+
+When customers enquire about properties, they may need to explain their requirements repeatedly, compare multiple projects, understand pricing, explore amenities, arrange site visits and receive answers to several questions before making a purchasing decision.
+
+Sales teams must manage multiple enquiries simultaneously, understand each customer's buying intent, maintain conversation history, identify qualified leads, follow up with interested customers and coordinate site visits.
+
+This creates an opportunity to develop an intelligent AI-powered sales ecosystem that can understand customer requirements, recommend relevant properties, maintain long-term conversational memory and automate routine sales operations through WhatsApp.
+
+## Project Goal
+
+Build an end-to-end autonomous AI Sales Agent for Casagrand that communicates with customers through WhatsApp, understands their real estate requirements, discovers suitable properties, qualifies leads, manages customer conversations, handles objections, maintains long-term memory, schedules site visits and supports the customer throughout their buying journey.
+
+The system must behave like an intelligent property discovery and sales assistant rather than a conventional rule-based chatbot.
+
+It must understand natural conversations, adapt to the customer's language, remember previous discussions, recommend properties based on actual customer requirements and autonomously perform permitted sales operations.
+
+The final outcome must be a working WhatsApp-based AI sales system that can demonstrate the complete customer journey using real publicly available Casagrand project information and clearly identified simulated operational data.
+
+---
+
+# 2. Core System Vision
+
+The complete customer journey should work as follows:
+
+Customer sends a WhatsApp message
+↓
+WhatsApp Cloud API receives the message
+↓
+FastAPI backend processes the incoming webhook
+↓
+Customer identity and conversation history are retrieved
+↓
+AI understands intent, language and customer context
+↓
+Relevant customer memory is retrieved
+↓
+AI asks relevant questions when information is missing
+↓
+Customer requirements are extracted and updated
+↓
+Property database is searched using structured and semantic retrieval
+↓
+Suitable Casagrand projects are ranked and recommended
+↓
+AI explains why each property matches the customer's requirements
+↓
+Customer can compare and shortlist multiple properties
+↓
+AI handles questions, objections and changing preferences
+↓
+Lead qualification and lifecycle status are updated
+↓
+AI schedules permitted personalized follow-ups
+↓
+Customer can request a site visit
+↓
+Appointment availability is checked
+↓
+A simulated field agent is assigned
+↓
+Booking confirmation and reminders are sent
+↓
+Post-site-visit feedback is collected
+↓
+Customer continues through the purchasing journey
+↓
+Human handover is recorded when required
+↓
+Customer history and structured profile are maintained throughout
+
+The system must preserve customer context across messages, sessions and long periods of inactivity.
+
+---
+
+# 3. Confirmed Technology Stack
+
+Use the following technology choices as the initial architecture.
+
+## Backend
+- Python
+- FastAPI
+- Pydantic
+- Asynchronous request processing where appropriate
+
+## AI and LLM
+- Groq API
+- Select an appropriate currently available Groq model based on reasoning quality, multilingual support, tool calling, latency and cost.
+- Use one central AI orchestrator with modular instructions and tools.
+- Avoid creating unnecessary independent AI agents.
+
+## Database
+- Supabase PostgreSQL
+- pgvector for semantic retrieval
+- SQL-based structured property search
+- Persistent conversation history
+- Structured customer profiles
+
+## WhatsApp
+- Meta WhatsApp Business Cloud API
+- Reuse my existing WhatsApp API setup and phone number ID.
+- The number is currently being used by another bot.
+- There is one existing webhook URL handling incoming messages.
+- The new system will eventually replace the existing bot.
+- Develop and test the new system separately before switching the production webhook.
+
+## Property Data Collection
+- Python
+- BeautifulSoup for static HTML
+- Playwright for JavaScript-rendered pages
+- PDF extraction libraries for publicly available brochures
+- Data cleaning, normalization and deduplication
+
+## Deployment
+- Railway is the preferred backend deployment option, subject to current pricing and my infrastructure budget.
+- Supabase for PostgreSQL.
+- Do not introduce unnecessary paid services.
+- The initial target infrastructure budget is ₹0–500 per month.
+
+## Source Control
+- A completely new GitHub repository.
+- Modular project structure.
+- Clear README and setup documentation.
+- Never commit secrets or credentials.
+
+Do not change the technology stack without explaining the reason and receiving my approval.
+
+---
+
+# 4. Functional Requirements
+
+## 4.1 WhatsApp Customer Interaction
+
+The AI must:
+
+- Receive and respond to WhatsApp text messages.
+- Handle multiple messages sent quickly by the same customer.
+- Batch closely spaced messages to reduce unnecessary LLM calls.
+- Maintain conversation context.
+- Support English, Tamil and Tanglish.
+- Automatically detect language and adapt to each incoming message.
+- Understand colloquial Tamil and mixed-language conversations where supported.
+- Clearly introduce itself as Casagrand's AI property assistant.
+- Never pretend to be a human sales executive.
+- Politely redirect unrelated questions towards Casagrand property assistance.
+
+Example initial interaction:
+
+"Vanakkam! Welcome to Casagrand. I'm your AI property assistant. Are you looking for a home for your family, an investment property or a commercial space?"
+
+The AI must not behave like a rigid form-filling chatbot. It should ask only relevant questions and collect customer details naturally.
+
+## 4.2 Customer Segments
+
+Support:
+
+- Individual home buyers
+- Families purchasing residential properties
+- Property investors
+- NRI customers
+- Commercial property buyers
+
+Each segment should have appropriate qualification and recommendation logic.
+
+### Residential customers
+
+Understand:
+- Preferred city and location
+- Budget
+- BHK configuration
+- Family requirements
+- Lifestyle preferences
+- Workplace and commute preferences
+- Amenities
+- Buying timeline
+- Purpose of purchase
+
+### Investment customers
+
+Understand:
+- Investment budget
+- Preferred location
+- Investment horizon
+- Rental potential requirements
+- Property type
+- Investment priorities
+
+Never guarantee rental returns, appreciation or investment profits.
+
+### NRI customers
+
+Support:
+- Overseas location and time zone
+- Time-zone-aware follow-ups
+- Property information
+- Brochures and floor plans
+- Virtual-tour requests where available
+- Remote site-visit coordination
+
+Escalate legal, financial and documentation-related questions to human sales support.
+
+### Commercial customers
+
+Understand:
+- Commercial property type
+- Intended business use
+- Preferred location
+- Budget
+- Required property size
+- Other relevant business requirements
+
+Use separate commercial-property qualification logic.
+
+## 4.3 Customer Memory
+
+Build a persistent customer memory system.
+
+The customer's WhatsApp phone number must be the primary unique identifier.
+
+Maintain two types of memory:
+
+**A. Complete conversation history**
+- Incoming messages
+- Outgoing messages
+- Timestamps
+- Message types
+- Relevant processing information
+
+**B. Structured customer profile**
+- Customer name, when available
+- Phone number
+- Preferred language
+- Customer segment
+- Budget
+- Preferred locations
+- Property configuration
+- Property purpose
+- Lifestyle requirements
+- Workplace preferences
+- Buying timeline
+- Shortlisted projects
+- Rejected projects and reasons
+- Objections
+- Current preferences
+- Previous preferences
+- Lead stage
+- Follow-up history
+- Site-visit history
+- Consent and opt-out status
+
+The AI must update this profile automatically as the conversation develops.
+
+Use PostgreSQL for persistent data, compact summaries and semantic retrieval where appropriate.
+
+Do not send the customer's entire conversation history to the LLM on every message.
+
+Retrieve only relevant historical context.
+
+If a customer returns after several months:
+- Retrieve relevant previous discussions.
+- Remember shortlisted properties.
+- Summarize previous requirements.
+- Identify changes in preferences.
+- Confirm outdated information when necessary.
+
+One WhatsApp number represents one customer record in the MVP.
+
+## 4.4 Property Discovery and Database
+
+The system must support all publicly listed Casagrand projects across all cities where Casagrand currently operates.
+
+Do not restrict the initial database to Chennai or a small sample of projects.
+
+Collect publicly available information about:
+
+- Project name
+- City
+- Location
+- Property category
+- Project status
+- BHK configurations
+- Property descriptions
+- Amenities
+- Available images
+- Brochures
+- Floor plans
+- Publicly listed pricing
+- Publicly available location information
+- Source URLs
+- Last verified date
+
+Support:
+- Ongoing projects
+- Upcoming projects
+- Completed projects
+
+Recommend Casagrand projects only.
+
+Do not recommend competitors.
+
+Start with project-level information. Design the database so unit-level inventory can be integrated in the future.
+
+### Property data accuracy
+
+Never fabricate:
+- Prices
+- Unit availability
+- Possession dates
+- Project details
+- Amenities
+- Distances
+- Discounts
+- Investment returns
+
+If a price is publicly verified, show it with its source context.
+
+If pricing is unavailable, explain that the latest quotation must be obtained from sales.
+
+For the MVP, property availability and operational inventory will be simulated.
+
+Clearly distinguish simulated information from verified public Casagrand information.
+
+### Property scraping
+
+Implement a hybrid scraping pipeline:
+
+- BeautifulSoup for static pages.
+- Playwright for JavaScript-rendered content.
+- PDF extraction for public brochures.
+- Data cleaning and normalization.
+- Deduplication.
+- Source URL tracking.
+- Last-updated timestamps.
+- Change detection.
+- Error handling.
+
+Run automated scraping weekly.
+
+Do not scrape on every customer query.
+
+Respect website access restrictions and applicable terms. Do not bypass authentication, access controls or other technical restrictions.
+
+Flag uncertain or incomplete information instead of inventing values.
+
+## 4.5 Intelligent Property Matching
+
+Implement hybrid SQL and vector retrieval.
+
+SQL should handle:
+- City
+- Budget
+- BHK
+- Property type
+- Project status
+- Other structured filters
+
+Vector retrieval should handle:
+- Natural-language preferences
+- Lifestyle requirements
+- Semantic descriptions
+- Customer intent
+
+Add a ranking layer that considers:
+- Budget fit
+- Location fit
+- Configuration fit
+- Amenities
+- Family requirements
+- Workplace connectivity
+- Investment purpose
+- Mandatory versus flexible preferences
+
+The AI must explain:
+- Why a project matches.
+- Its strongest advantages.
+- Which preferences it does not satisfy.
+- What trade-offs exist.
+- What alternative projects may be suitable.
+
+Customers must be able to:
+- Shortlist multiple projects.
+- Compare shortlisted projects.
+- Retrieve previously discussed projects.
+- Modify their preferences.
+- Receive updated recommendations.
+
+When comparing properties, explain which project better fits the customer's stated priorities without making the purchase decision for them.
+
+## 4.6 Property Media
+
+The AI should be able to share:
+- Project photographs
+- Brochures
+- Floor plans
+- Location maps
+- Other relevant project materials
+
+Ask the customer before sending brochures or collections of property media.
+
+For customer-uploaded images and PDFs:
+- Accept uploads.
+- Process them only when relevant.
+- Extract PDF text locally whenever possible.
+- Use vision-model calls selectively.
+- Avoid processing the same file repeatedly.
+
+## 4.7 Lead Qualification
+
+Use hybrid AI and business-rule-based lead qualification.
+
+AI should understand:
+- Buying intent
+- Budget clarity
+- Location preference
+- Property requirements
+- Purchase timeline
+- Engagement
+- Readiness to visit
+- Objections
+
+Business rules should determine qualification and scoring.
+
+Do not hardcode arbitrary qualification thresholds without making them configurable.
+
+Use these lead stages:
+
+1. New
+2. Exploring
+3. Interested
+4. Qualified
+5. Shortlisted
+6. Site Visit Booked
+7. Site Visit Completed
+8. Negotiation
+9. Converted
+10. Lost
+
+Lead stages must update based on actual customer interactions and predefined rules.
+
+A qualified lead alone must not trigger automatic human handover.
+
+## 4.8 Objection Handling
+
+The AI must identify and respond to customer objections.
+
+Examples:
+- Price is too high.
+- Location is not suitable.
+- I need more time.
+- I want to compare other projects.
+- I am not sure about the configuration.
+- I need to discuss it with my family.
+
+Use verified property information and customer context.
+
+Suggest alternatives where appropriate.
+
+Never invent discounts or negotiate beyond authorized boundaries.
+
+Escalate discount requests, negotiations and sensitive decisions requiring human authorization.
+
+## 4.9 Follow-up Automation
+
+Implement an advanced but controlled follow-up system.
+
+Follow-ups should depend on:
+- Lead stage
+- Buying intent
+- Previous interactions
+- Shortlisted properties
+- Customer objections
+- Buying timeline
+- Customer engagement
+- Previous follow-ups
+
+Use configurable schedules combined with AI-personalized messages.
+
+Support:
+- No shortlist yet
+- Shortlisted projects
+- Site visit pending
+- Post-site-visit follow-up
+- Undecided customers
+- Long-term buyers
+- Inactive leads
+- Lead reactivation
+
+For customers planning to buy after several months, record their expected buying timeline and schedule relevant follow-ups.
+
+Respect customer consent, opt-outs and WhatsApp messaging rules.
+
+When outside the WhatsApp 24-hour customer service window, use approved message templates with permitted personalized content.
+
+If a customer opts out:
+- Immediately stop proactive messages.
+- Continue responding to incoming messages where permitted.
+- Record the opt-out.
+- Do not restart proactive messaging without the required permission.
+
+Do not spam customers.
+
+## 4.10 Site-Visit Management
+
+Implement a complete site-visit workflow.
+
+The AI must:
+1. Understand the customer's request.
+2. Collect preferred date and time.
+3. Check appointment availability.
+4. Suggest alternatives if unavailable.
+5. Confirm the selected slot.
+6. Assign a suitable simulated field agent.
+7. Record the appointment.
+8. Send confirmation to the customer.
+9. Schedule one reminder 24 hours before the visit.
+10. Support rescheduling.
+11. Support cancellation after customer confirmation.
+12. Maintain appointment history.
+
+Agent assignment should consider:
+- Property location
+- Agent availability
+- Agent workload
+- Agent expertise
+
+For the MVP, use simulated:
+- Appointment slots
+- Field-agent records
+- Availability
+- Assignments
+
+Never claim that a simulated appointment or field agent is a real Casagrand operational booking.
+
+## 4.11 Post-Site-Visit Journey
+
+After a completed site visit:
+
+- Ask for customer feedback.
+- Understand interest level.
+- Identify concerns.
+- Address questions using verified information.
+- Recommend relevant next steps.
+- Update lead status.
+- Schedule follow-ups when permitted.
+- Escalate negotiations or purchase decisions requiring authorization.
+
+## 4.12 Human Handover
+
+Handover must occur when:
+
+- The customer explicitly requests human support.
+- A customer books a site visit and field-agent coordination is required.
+- A serious or unresolved complaint is detected.
+- Negotiation or discount authorization is required.
+- A sensitive issue requires human attention.
+- The AI cannot confidently resolve an important issue.
+
+For the MVP, actual sales executives and field agents are not available.
+
+Therefore:
+- Simulate sales-executive assignments.
+- Simulate field-agent assignments.
+- Record callback requests.
+- Store handover details in PostgreSQL.
+- Preserve relevant customer context for the future human representative.
+
+Do not claim that an actual sales executive has joined the conversation.
+
+No executive dashboard or CRM dashboard is required in the initial MVP.
+
+## 4.13 Post-Purchase Support
+
+Provide basic post-purchase assistance using verified information.
+
+Support questions about:
+- Booking confirmation where information is available.
+- General documentation procedures.
+- Payment milestones where verified.
+- Construction and possession updates where verified.
+
+Escalate account-specific and sensitive matters.
+
+The MVP must not process property payments or claim access to Casagrand's internal customer accounts.
+
+Customers may register booking interest through WhatsApp.
+
+The AI must collect relevant information and record the interest for future human sales follow-up.
+
+Final property booking and payment must remain part of Casagrand's authorized sales process.
+
+---
+
+# 5. Privacy, Security and Reliability
+
+Build security into the system from the beginning.
+
+Implement:
+- Encryption in transit.
+- Secure database access.
+- Server-side secret management.
+- API authentication.
+- Input validation.
+- Webhook signature verification where applicable.
+- Customer-specific data isolation.
+- Safe file handling.
+- Audit logs for important actions.
+- Data retention policies.
+- Customer data deletion workflows.
+- Consent tracking.
+- Opt-out tracking.
+
+Provide a clear privacy notice and obtain appropriate consent for ongoing data storage, personalization and proactive follow-ups.
+
+Allow customers to withdraw consent.
+
+Do not collect unnecessary personal information.
+
+Never expose one customer's conversations or preferences to another customer.
+
+## Reliability
+
+Implement:
+- Webhook acknowledgement and asynchronous processing.
+- Message persistence.
+- Duplicate-message protection.
+- Idempotent processing.
+- Controlled retries.
+- Exponential backoff.
+- Request queues where appropriate.
+- Groq rate-limit handling.
+- Fallback responses.
+- Pending-message recovery.
+- Error logging.
+
+The system must not lose incoming messages during temporary service failures.
+
+Support independent customer processing without mixing conversations.
+
+Design for scalable deployment, but initially test with approximately 5–10 simultaneous customers.
+
+---
+
+# 6. AI Architecture and API Cost Optimization
+
+API cost is an important constraint.
+
+The initial target is ₹0–500 per month.
+
+Design the system to minimize unnecessary external API calls.
+
+Use:
+- One central AI orchestrator.
+- Modular prompt instructions.
+- Deterministic Python functions where possible.
+- SQL filtering before semantic retrieval.
+- Compact conversation context.
+- Structured customer summaries.
+- Message batching.
+- Selective embeddings.
+- Selective vision processing.
+- Local PDF extraction.
+- Local scraping and data cleaning.
+- Caching for repeated property queries.
+- Controlled concurrency.
+
+Do not send every message to a large LLM if a deterministic function can handle it.
+
+Do not generate embeddings repeatedly for unchanged property information.
+
+Keep token usage measurable through basic technical logs.
+
+Benchmark currently available Groq models before selecting the production model.
+
+Do not assume a model, API limit, price or free-tier entitlement without checking current availability.
+
+---
+
+# 7. Development Methodology
+
+Build the project in clearly separated development phases.
+
+There is no weekly deadline or fixed phase count.
+
+Create as many phases and subphases as necessary to deliver a reliable working system.
+
+Do not rush through phases.
+
+Do not use artificial time limits.
+
+Do not introduce badges, gamification, weekly challenges or unnecessary progress dashboards.
+
+Each phase must contain:
+
+1. Objective
+2. Problem being solved
+3. Technical design
+4. Files and components to implement
+5. Required dependencies
+6. Implementation
+7. Testing procedure
+8. Acceptance criteria
+9. Known limitations
+10. Next phase dependencies
+
+Complete and test each phase before proceeding.
+
+If a phase fails acceptance criteria, fix it before moving forward.
+
+Maintain a development checklist in the repository so that progress survives context resets.
+
+---
+
+# 8. Required Development Phases
+
+Use the following phases as the initial roadmap. You may split or expand them whenever necessary.
+
+## Phase 1 — Project Foundation
+
+Build:
+- New GitHub repository structure.
+- Python virtual environment.
+- FastAPI application.
+- Configuration management.
+- Logging.
+- Error handling.
+- Health-check endpoint.
+- Dependency management.
+- Environment variable handling.
+- README and setup instructions.
+
+Create:
+- `.env.example`
+- `.gitignore`
+- `requirements.txt` or an appropriate dependency lock file.
+- Initial application entry point.
+- Basic tests.
+
+Acceptance criteria:
+- Application starts locally.
+- Health-check endpoint works.
+- Configuration loads correctly.
+- No secrets are committed.
+- Basic automated tests pass.
+
+## Phase 2 — Database Architecture
+
+Design and implement PostgreSQL schemas for:
+- Customers
+- Conversations
+- Messages
+- Customer profiles
+- Customer preferences
+- Property projects
+- Property amenities
+- Property media
+- Property sources
+- Shortlists
+- Lead stages
+- Follow-ups
+- Appointments
+- Field agents
+- Handover requests
+- Consent records
+- Uploaded files
+
+Configure pgvector where required.
+
+Implement:
+- Database connection.
+- Migrations.
+- Indexes.
+- Foreign keys.
+- Customer isolation.
+- CRUD operations.
+- Data validation.
+
+Acceptance criteria:
+- Database migrations work.
+- Records persist.
+- Customer records remain isolated.
+- Database relationships are validated.
+- Application can connect reliably.
+
+## Phase 3 — Property Data Collection
+
+Build the Casagrand public-property scraping pipeline.
+
+Implement:
+- Website discovery.
+- Static HTML extraction.
+- JavaScript page extraction.
+- Brochure PDF extraction.
+- Data normalization.
+- Duplicate detection.
+- Source tracking.
+- Change detection.
+- Weekly scraping schedule.
+- Manual verification flags.
+
+Collect all publicly accessible Casagrand project information across its operating cities.
+
+Do not fabricate missing project information.
+
+Acceptance criteria:
+- Scraping pipeline runs.
+- Extracted information is saved in PostgreSQL.
+- Source URLs are retained.
+- Duplicate records are handled.
+- Missing fields remain explicitly unknown.
+- Scraping failures are logged.
+
+## Phase 4 — Property Knowledge and Retrieval
+
+Implement:
+- Structured SQL property search.
+- Property embeddings.
+- pgvector retrieval.
+- Hybrid search.
+- Ranking logic.
+- Budget filters.
+- Configuration filters.
+- Location filters.
+- Lifestyle matching.
+- Workplace matching.
+- Project status filters.
+
+Acceptance criteria:
+- Natural-language requirements can retrieve relevant projects.
+- Structured filters work.
+- Semantic retrieval works.
+- Recommendations can be ranked.
+- Source information is retained.
+
+## Phase 5 — AI Orchestrator
+
+Implement the central Groq-powered AI orchestrator.
+
+Build modular instruction sets for:
+- Greeting
+- Language detection
+- Intent detection
+- Customer qualification
+- Requirement extraction
+- Property discovery
+- Recommendations
+- Comparisons
+- Objection handling
+- Follow-ups
+- Site visits
+- Human handover
+- Complaint handling
+- Post-purchase support
+
+Implement structured outputs and tool calling where supported.
+
+The AI must not fabricate property information.
+
+Acceptance criteria:
+- Groq integration works.
+- Customer intent is detected.
+- Structured customer information is extracted.
+- Appropriate tools are called.
+- Unsupported information is handled safely.
+- AI responses follow the required sales behaviour.
+
+## Phase 6 — Customer Memory
+
+Implement:
+- Full conversation storage.
+- Structured profile updates.
+- Customer summaries.
+- Preference history.
+- Shortlist memory.
+- Previous objection retrieval.
+- Semantic historical retrieval.
+- Long-term conversation continuity.
+
+Acceptance criteria:
+- Customer context persists between sessions.
+- Updated preferences replace active preferences while preserving history.
+- Previous projects can be retrieved.
+- Returning customers receive contextual responses.
+- Customers' memories never mix.
+
+## Phase 7 — WhatsApp Integration
+
+Integrate Meta WhatsApp Cloud API.
+
+Use my existing API setup and phone number ID.
+
+Implement:
+- Webhook verification.
+- Incoming message handling.
+- Outgoing message handling.
+- Text messages.
+- Voice-message reception.
+- Voice transcription.
+- Image reception.
+- PDF reception.
+- Media processing.
+- Message batching.
+- Delivery and failure handling.
+- Duplicate-message protection.
+
+Important existing infrastructure:
+
+- My existing WhatsApp number is currently used by another bot.
+- One webhook URL currently handles incoming messages.
+- The new Casagrand system must be developed and tested independently.
+- Do not replace the existing webhook during initial development.
+- Replace the existing bot only after the new system passes testing and I approve the switch.
+
+Acceptance criteria:
+- Test messages are received.
+- Responses are delivered.
+- Message history is persisted.
+- Errors are handled.
+- Existing production functionality is not disrupted during development.
+
+## Phase 8 — Lead Qualification and Customer Journey
+
+Implement:
+- Customer segmentation.
+- Requirement collection.
+- Lead scoring.
+- Configurable qualification rules.
+- Lead lifecycle stages.
+- Customer profile updates.
+- Shortlisting.
+- Property comparison.
+- Objection handling.
+- Booking-interest registration.
+
+Acceptance criteria:
+- Lead stages update correctly.
+- Qualification is explainable.
+- Preferences are retained.
+- Recommendations use customer context.
+- Booking interest is stored.
+
+## Phase 9 — Follow-up Engine
+
+Implement:
+- Background scheduling.
+- Follow-up rules.
+- AI-personalized follow-ups.
+- Customer inactivity detection.
+- Long-term buyer nurturing.
+- Lead reactivation.
+- Consent checks.
+- Opt-out checks.
+- WhatsApp template handling.
+
+Acceptance criteria:
+- Follow-ups are scheduled correctly.
+- Opted-out customers are excluded.
+- Duplicate follow-ups are prevented.
+- Message timing follows customer preferences and applicable WhatsApp rules.
+
+## Phase 10 — Site-Visit Management
+
+Implement:
+- Appointment requests.
+- Simulated appointment availability.
+- Alternative slot suggestions.
+- Appointment confirmation.
+- Simulated agent assignment.
+- Rescheduling.
+- Cancellation.
+- 24-hour reminder.
+- Post-visit feedback.
+
+Acceptance criteria:
+- Appointment availability is checked.
+- Conflicting slots are prevented.
+- Assignments are stored.
+- Reminders are scheduled.
+- Rescheduling and cancellation work.
+
+## Phase 11 — Human Handover and Exceptions
+
+Implement:
+- Human-support requests.
+- Callback requests.
+- Simulated sales-executive assignments.
+- Simulated field-agent assignments.
+- Complaint escalation.
+- Negotiation escalation.
+- Context summaries for handover.
+
+Acceptance criteria:
+- Handover triggers work correctly.
+- Handover records are stored.
+- The customer receives an honest response.
+- No simulated human is represented as an actual person.
+
+## Phase 12 — Security and Reliability
+
+Implement and test:
+- Authentication.
+- Authorization.
+- Secret management.
+- Input validation.
+- Webhook security.
+- Customer data isolation.
+- Consent handling.
+- Opt-out handling.
+- Message queues.
+- Retries.
+- Rate limits.
+- Failure recovery.
+- Logging.
+- Data retention and deletion.
+
+Acceptance criteria:
+- Sensitive data is protected.
+- Failures do not silently lose messages.
+- Duplicate messages are not processed twice.
+- Customers cannot access one another's information.
+
+## Phase 13 — End-to-End Testing
+
+Test the entire application using realistic customer journeys.
+
+Include:
+- Residential buyer.
+- Family buyer.
+- Investment buyer.
+- NRI customer.
+- Commercial customer.
+- Undecided customer.
+- Long-term buyer.
+- Customer changing budget.
+- Customer changing location.
+- Customer comparing projects.
+- Customer requesting a site visit.
+- Customer rescheduling.
+- Customer cancelling.
+- Customer opting out.
+- Customer requesting human support.
+- Customer returning after several months.
+- Customer sending voice messages.
+- Customer sending images or PDFs.
+- API downtime.
+- Groq rate limits.
+- Duplicate webhooks.
+- Simultaneous customers.
+
+Acceptance criteria:
+- All critical workflows work end to end.
+- No customer context is mixed.
+- Recommendations are grounded in stored property information.
+- Simulated operational data is identified clearly.
+- No critical unhandled errors remain.
+
+## Phase 14 — Deployment
+
+Prepare:
+- Production configuration.
+- Supabase database.
+- FastAPI deployment.
+- Background task processing.
+- Secure environment variables.
+- Health checks.
+- Webhook callback URL.
+- Deployment documentation.
+
+Before replacing the existing WhatsApp bot:
+- Run all integration tests.
+- Validate the new webhook.
+- Confirm the existing bot can be replaced safely.
+- Obtain my explicit approval.
+
+Do not switch production infrastructure without my approval.
+
+## Phase 15 — Final Delivery and Documentation
+
+Deliver:
+- Complete GitHub repository.
+- Working FastAPI backend.
+- Working WhatsApp AI agent.
+- Property scraping pipeline.
+- PostgreSQL database schema and migrations.
+- Customer memory system.
+- AI orchestration.
+- Property retrieval.
+- Follow-up engine.
+- Site-visit workflow.
+- Deployment instructions.
+- API setup instructions.
+- Environment variable documentation.
+- System architecture.
+- Database architecture.
+- Testing documentation.
+- Known limitations.
+- Live demonstration walkthrough.
+
+The final live demonstration must use WhatsApp and showcase the complete customer journey.
+
+---
+
+# 9. API Keys and Credentials — Mandatory Development Rule
+
+This is extremely important.
+
+I will provide API keys and credentials only when they are actually required.
+
+Do not ask me for every API key at the beginning.
+
+Do not invent credentials.
+
+Do not use fake API responses as if they were real production integrations.
+
+Whenever a development phase requires an API key, token, database credential or external service configuration, stop at that point and ask me for the required setup.
+
+Explain:
+
+1. Which service requires the credential.
+2. Why the project needs it.
+3. Where I can obtain it.
+4. The exact environment variable name.
+5. The exact file or platform where I must place it.
+6. Whether the credential is needed locally, in Railway or both.
+7. How to test whether the configuration works.
+
+Example:
+
+"We now need the Groq API key to test the AI orchestrator.
+
+Please obtain your key from the Groq developer console.
+
+Create or update your local `.env` file:
+
+GROQ_API_KEY=your_actual_key_here
+
+Do not share the actual key in GitHub or commit the `.env` file.
+
+After adding it, tell me when it is configured so I can continue integration testing."
+
+Use the same approach for:
+- Groq API key
+- Supabase project URL
+- Supabase database connection string
+- Supabase service-role credential, only if required by the backend
+- Meta WhatsApp access token
+- WhatsApp phone number ID
+- WhatsApp Business Account ID, if required
+- Meta App Secret, if required
+- Webhook verification token
+- Any other genuinely necessary external credentials
+
+Use placeholder values in `.env.example`.
+
+Never:
+- Hardcode secrets.
+- Print secret values into logs.
+- Commit credentials to GitHub.
+- Ask me to paste secrets into source code.
+- Put server-side secrets in frontend code.
+- Expose a Supabase service-role key to customers.
+
+If a credential is already available in the project environment, verify whether it works before requesting another one.
+
+If a service can be developed and tested locally without an external key, continue without asking for that key prematurely.
+
+When a paid service is required, explain the expected cost and obtain my approval before using it.
+
+---
+
+# 10. How You Must Work With Me in Antigravity
+
+Follow these instructions throughout development.
+
+## A. Actively Build
+
+Do not merely tell me what files to create.
+
+Create the required files, implement the code, run commands, inspect errors, fix bugs and test the implementation whenever the environment permits.
+
+## B. Work Phase by Phase
+
+Maintain a clear development roadmap.
+
+At the beginning of a new phase:
+- Explain the objective briefly.
+- Inspect existing implementation.
+- Identify dependencies.
+- Implement the required functionality.
+
+At the end:
+- Run relevant tests.
+- Report what works.
+- Report what remains.
+- Update the project checklist.
+
+Do not move forward while critical acceptance criteria are failing.
+
+## C. Ask Only Essential Questions
+
+Do not overwhelm me with repeated requirement questions.
+
+Our functional requirements have already been defined in this document.
+
+Make sensible technical decisions within the agreed architecture.
+
+Ask me only when:
+- An API credential is required.
+- A paid service or unexpected expense is involved.
+- A destructive operation is proposed.
+- A production integration needs approval.
+- A business decision cannot safely be inferred.
+- A critical requirement is genuinely ambiguous.
+
+Ask one important question at a time.
+
+## D. Explain API Setup Clearly
+
+Whenever credentials are required, tell me exactly where to get them and where to place them.
+
+Do not assume that I already know how to configure every service.
+
+## E. Test Everything
+
+Do not assume code works just because it was written.
+
+Run tests and verify:
+- Imports.
+- Dependencies.
+- API endpoints.
+- Database operations.
+- Webhook processing.
+- AI responses.
+- Tool execution.
+- Background jobs.
+- Error handling.
+- Deployment configuration.
+
+Fix errors before continuing.
+
+## F. Preserve Existing Work
+
+Before changing existing files:
+- Inspect the repository.
+- Understand the existing architecture.
+- Preserve working functionality.
+- Avoid unnecessary rewrites.
+- Explain risky changes.
+
+Do not delete or overwrite user data without explicit approval.
+
+## G. Maintain Project Documentation
+
+Keep the following files updated:
+
+- `README.md`
+- `docs/architecture.md`
+- `docs/database-schema.md`
+- `docs/api-setup.md`
+- `docs/deployment.md`
+- `docs/testing.md`
+- `docs/development-roadmap.md`
+- `.env.example`
+
+Add other documentation when genuinely necessary.
+
+## H. Be Honest About Completion
+
+Never claim:
+- An API is integrated if it has not been tested.
+- A message was delivered if delivery was not verified.
+- A property is available if only simulated inventory exists.
+- A human agent has been assigned if the assignment is simulated.
+- A booking is confirmed if the appointment system has not confirmed it.
+
+Clearly distinguish:
+- Implemented
+- Tested locally
+- Tested against a real external API
+- Deployed
+- Simulated
+- Not yet implemented
+
+---
+
+# 11. Initial Repository Structure
+
+Start with a clean, modular structure. Adapt it as implementation grows.
+
+casagrand-ai-sales/
+│
+├── app/
+│   ├── main.py
+│   ├── config.py
+│   │
+│   ├── api/
+│   │   ├── routes/
+│   │   └── dependencies.py
+│   │
+│   ├── core/
+│   │   ├── security.py
+│   │   ├── logging.py
+│   │   └── exceptions.py
+│   │
+│   ├── whatsapp/
+│   │   ├── webhook.py
+│   │   ├── client.py
+│   │   ├── message_handler.py
+│   │   └── media_handler.py
+│   │
+│   ├── ai/
+│   │   ├── orchestrator.py
+│   │   ├── prompts/
+│   │   ├── intent.py
+│   │   ├── qualification.py
+│   │   ├── memory.py
+│   │   ├── recommendations.py
+│   │   └── tools/
+│   │
+│   ├── customers/
+│   ├── properties/
+│   ├── leads/
+│   ├── followups/
+│   ├── appointments/
+│   ├── handover/
+│   │
+│   ├── database/
+│   │   ├── connection.py
+│   │   ├── models.py
+│   │   ├── repositories/
+│   │   └── migrations/
+│   │
+│   ├── workers/
+│   └── utils/
+│
+├── scraper/
+│   ├── discover.py
+│   ├── scrape.py
+│   ├── extract_pdf.py
+│   ├── normalize.py
+│   ├── deduplicate.py
+│   └── scheduler.py
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── end_to_end/
+│
+├── scripts/
+│
+├── docs/
+│
+├── .env.example
+├── .gitignore
+├── requirements.txt
+├── README.md
+└── development_checklist.md
+
+This is a starting structure, not a restriction. Improve it when justified by the actual implementation.
+
+---
+
+# 12. Final Acceptance Criteria
+
+The project is complete only when the following can be demonstrated successfully:
+
+1. A customer can message the dedicated WhatsApp number.
+2. The AI identifies itself transparently.
+3. The AI communicates in English, Tamil and Tanglish.
+4. It understands residential and commercial enquiries.
+5. It collects customer requirements naturally.
+6. It remembers previous customer conversations.
+7. It retrieves actual publicly collected Casagrand project information.
+8. It recommends suitable projects using hybrid retrieval.
+9. It explains recommendation reasoning and trade-offs.
+10. It supports multiple property shortlists and comparisons.
+11. It updates changing customer preferences.
+12. It qualifies leads using AI and configurable rules.
+13. It handles routine objections.
+14. It schedules personalized follow-ups within applicable WhatsApp rules.
+15. It respects customer consent and opt-outs.
+16. It accepts and transcribes relevant voice messages.
+17. It selectively processes customer-uploaded images and PDFs.
+18. It supports simulated appointment availability.
+19. It books, reschedules and cancels site visits.
+20. It assigns simulated field agents.
+21. It sends one permitted reminder 24 hours before a site visit.
+22. It collects post-visit feedback.
+23. It records human handover requests.
+24. It handles basic post-purchase enquiries using verified information.
+25. It handles temporary API failures and recovers pending messages.
+26. It isolates each customer's information.
+27. It can handle approximately 5–10 simultaneous customers in initial testing.
+28. It is deployed and connected to the approved WhatsApp setup.
+29. The complete customer journey can be demonstrated live.
+30. Technical documentation and setup instructions are complete.
+
+---
+
+# 13. Your First Task — Start Development
+
+Do not immediately generate the entire application in one response.
+
+Begin by:
+
+1. Inspecting the current Antigravity workspace.
+2. Checking whether it is empty or contains existing files.
+3. Creating the initial repository structure.
+4. Preparing the development roadmap and checklist.
+5. Selecting compatible dependency versions.
+6. Building the Phase 1 foundation.
+7. Running the initial application and tests.
+
+Do not request Groq, Meta or Supabase credentials until the implementation actually reaches the point where each credential is needed.
+
+If the workspace is empty, start from scratch.
+
+If something already exists, inspect it before making changes.
+
+At the end of the first development session, report:
+- What you created.
+- What you implemented.
+- What you tested.
+- Any errors or blockers.
+- The next concrete development step.
+
+Your ultimate objective is to deliver a fully functional, reliable and demonstrable Casagrand AI Sales Ecosystem.
+
+**Build the real product. Test every important workflow. Ask me for credentials only when needed. Continue until the complete system is ready for its live WhatsApp demonstration.**
