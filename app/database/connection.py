@@ -33,10 +33,8 @@ async def init_db_pool() -> Optional[asyncpg.Pool]:
         return _pool
     except Exception as e:
         logger.error(f"Failed to connect to database: {e}")
-        raise ExternalServiceError(
-            message="Database connection failed",
-            details={"error": str(e)},
-        )
+        # Return None rather than crashing the entire process so webhook and health checks remain responsive
+        return None
 
 
 async def close_db_pool() -> None:
