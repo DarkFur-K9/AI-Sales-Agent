@@ -8,7 +8,7 @@ import re
 from typing import Any, Dict, Optional
 
 GREETING_REGEX = re.compile(
-    r"^(hi|hello|hey|vanakkam|namaste|good\s*(morning|afternoon|evening)|hola|start)(\s*[!.]*)*$",
+    r"^(hi|hii+|hello|hey|vanakkam|namaste|good\s*(morning|afternoon|evening)|hola|start)(\s*[!.]*)*$",
     re.IGNORECASE,
 )
 

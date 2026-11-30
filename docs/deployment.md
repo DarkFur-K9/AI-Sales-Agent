@@ -113,8 +113,8 @@ When pre-cutover testing passes:
    Ask the user explicitly for authorization to update the webhook URL in Meta App Dashboard.
 3. **Cutover Execution**:
    - Navigate to **Meta Developer Portal** → App → **WhatsApp** → **Configuration**.
-   - Set **Callback URL**: `https://<your-railway-domain>.up.railway.app/webhook`.
-   - Set **Verify Token**: `<YOUR_VERIFY_TOKEN>`.
+   - Set **Callback URL**: `https://web-production-7b64f6e8.up.railway.app/webhook`.
+   - Set **Verify Token**: `MySecretBot`.
    - Click **Verify and Save**.
    - Subscribe to the `messages` webhook field.
 4. **Post-Cutover Smoke Test**:

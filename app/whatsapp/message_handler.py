@@ -42,7 +42,7 @@ class WhatsAppMessageHandler:
         orchestrator: Optional[AIOrchestrator] = None,
         client: Optional[WhatsAppClient] = None,
         media_handler: Optional[MediaHandler] = None,
-        debounce_seconds: float = 2.5,
+        debounce_seconds: float = 0.5,
     ):
         self.pool = pool or get_db_pool()
         self.orchestrator = orchestrator or AIOrchestrator(pool=self.pool)
